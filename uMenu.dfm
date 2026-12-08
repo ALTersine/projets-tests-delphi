@@ -41,8 +41,8 @@ object frmMenu: TfrmMenu
     object LabelH2Menu: TLabel
       Left = 1
       Top = 1
-      Width = 620
-      Height = 33
+      Width = 390
+      Height = 30
       Align = alTop
       Alignment = taCenter
       Caption = 'Voici mes quelques programmes de tests :'
@@ -52,9 +52,6 @@ object frmMenu: TfrmMenu
       Font.Name = 'Segoe UI'
       Font.Style = []
       ParentFont = False
-      ExplicitLeft = 80
-      ExplicitTop = 17
-      ExplicitWidth = 464
     end
     object ButtonCalculatrice: TButton
       Left = 272

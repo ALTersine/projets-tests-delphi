@@ -41,10 +41,12 @@ type
     procedure ButtonVirguleClick(Sender: TObject);
     procedure ButtonCorrigerClick(Sender: TObject);
     procedure ButtonEgalClick(Sender: TObject);
+    procedure FormCreate(Sender: TObject);
   private
-    FChoixOperationFait: Boolean;
-    FValeur1, FValeur2, FResultat: Float32;
+    FValeur1Set, FValeur1Done, FValeur2Set: Boolean;
+    FValeur1, FValeur2: Float64;
     FTypeOperation : Char;
+    procedure resultShown(ToShow: Float64);
     { Déclarations privées }
   public
     { Déclarations publiques }
@@ -58,20 +60,65 @@ implementation
 {$R *.dfm}
 
 
+
+procedure TfrmEx02_Calculatrice.FormCreate(Sender: TObject);
+begin
+  FormatSettings.DecimalSeparator := ',';
+end;
+
+//Affichage fait dans l'espace dédié de la calculette
+procedure TfrmEx02_Calculatrice.resultShown(ToShow: Float64);
+begin
+  EditAffichage.Text:=Format('%.3f',[ToShow]);
+end;
+
+//Clique sur une des valeurs numériques
+procedure TfrmEx02_Calculatrice.ButtonUnClick(Sender: TObject);
+begin
+var
+result: Float64;
+
+  if FValeur1Set=false then
+  begin
+    FValeur1:=StrToFloat((Sender as TButton).Caption);
+    FValeur1Set:=true;
+    result:=FValeur1
+  end else if FValeur1Done=false then
+  begin
+    FValeur1:= FValeur1 + StrToFloat((Sender as TButton).Caption);
+    result:=FValeur1
+  end else if FValeur2Set=false then
+  begin
+    FValeur2:=StrToFloat((Sender as TButton).Caption);
+    FValeur2Set:=true;
+    result:=FValeur2
+  end else
+  begin
+    FValeur2:= FValeur2 + StrToFloat((Sender as TButton).Caption);
+    result:=FValeur2
+  end;
+
+resultShown(result);
+
+end;
+
+//Clique sur C
 procedure TfrmEx02_Calculatrice.ButtonResetClick(Sender: TObject);
 begin
-  FChoixOperationFait:=False;
   FValeur1:=0;
+  FValeur1Set:=false;
+  FValeur1Done:=false;
   FValeur2:=0;
-  FResultat:=0;
-  FTypeOperation:=' ';
+  FValeur2Set:=false;
+  FTypeOperation:='=';
   LabelSymboleDuCalculEnCours.Caption:='';
   EditAffichage.Text:='0';
 end;
 
+//Clique sur la flèche de correction
 procedure TfrmEx02_Calculatrice.ButtonCorrigerClick(Sender: TObject);
 
-Var
+var
 AffichageLength: Integer;
 
 begin
@@ -79,65 +126,80 @@ begin
 
   if EditAffichage.Text='0' then
   begin
-      FChoixOperationFait:=False;
+      FTypeOperation:='=';
       LabelSymboleDuCalculEnCours.Caption:='';
   end else
   begin
     EditAffichage.Text:=LeftStr(EditAffichage.Text,AffichageLength-1);
-    if AffichageLength=0 then EditAffichage.Text:='0';
+    if AffichageLength=1 then EditAffichage.Text:='0';
   end;
 
 end;
 
-procedure TfrmEx02_Calculatrice.ButtonUnClick(Sender: TObject);
-begin
-  if(EditAffichage.Text='0') or FChoixOperationFait then
-  begin
-      EditAffichage.Text:=(Sender as TButton).Caption;
-      if FChoixOperationFait then FChoixOperationFait:=Not FChoixOperationFait;
-  end else
-  begin
-    EditAffichage.Text:=EditAffichage.Text+(Sender as TButton).Caption;
-  end;
-end;
-
+//Rajoute une décimale
 procedure TfrmEx02_Calculatrice.ButtonVirguleClick(Sender: TObject);
 begin
   if Pos(',',EditAffichage.Text,1)=0 then
   begin
-      EditAffichage.Text:=EditAffichage.Text+ButtonVirgule.Caption;
+    if FValeur2Set=False then
+      begin
+        FValeur1:=FValeur1+0.;
+        FValeur1Set:=true;
+        resultShown(FValeur1)
+      end else
+      begin
+        FValeur2:=FValeur2+0.;
+        FValeur2Set:=true;
+        resultShown(FValeur2)
+      end;
   end;
 end;
 
-procedure TfrmEx02_Calculatrice.ButtonEgalClick(Sender: TObject);
-begin
-  if FTypeOperation=#0 then Exit;
-
-  FValeur2:=StrToFloat(EditAffichage.Text);
-
-  case FTypeOperation of
-    '/': FResultat:=FValeur1/FValeur2;
-    'x': FResultat:=FValeur1*FValeur2;
-    '-': FResultat:=FValeur1-FValeur2;
-    '+': FResultat:=FValeur1+FValeur2;
-  end;
-
-  EditAffichage.Text:=Format('%.3f',[FResultat]);
-  FValeur1:=StrToFloat(EditAffichage.Text);
-  FValeur2:=0;
-  FTypeOperation:='=';
-  FChoixOperationFait:=True;
-
-end;
-
+//Procédure pour choisir la formule du calcul (+, -...)
 procedure TfrmEx02_Calculatrice.calculClick(Sender: TObject);
 begin
-  if FResultat<>0 then ButtonEgal.OnClick(Sender);
+LabelSymboleDuCalculEnCours.Caption:=(Sender as TButton).Caption;
 
-  FTypeOperation:=(Sender as TButton).Caption[1];
-  LabelSymboleDuCalculEnCours.Caption:=FTypeOperation;
-  FChoixOperationFait:=True;
-  FValeur1:=StrToFloat(EditAffichage.Text);
+  //Cas d'une valeur1 resté à 0 par défaut
+  if FValeur1Set=false then FValeur1Set:=True;
+
+  if FValeur2Set then
+  begin
+    if ((Sender as TButton).Caption <> '=') then FTypeOperation:=(Sender as TButton).Caption[1];
+    ButtonEgal.Click;
+  end else
+  begin
+    FTypeOperation:=(Sender as TButton).Caption[1];
+    FValeur1Done:=true;
+  end;
+
+end;
+
+//Procédure pour calculer
+procedure TfrmEx02_Calculatrice.ButtonEgalClick(Sender: TObject);
+begin
+  var
+  result: Float64;
+
+  case FTypeOperation of
+    '/':
+      begin
+        if FValeur2<>0 then result:=FValeur1/FValeur2
+        else
+          MessageDlg('Erreur : Division par zéro détectée', mtError, [mbOK],0);
+          Exit;
+      end;
+    'x': result:=FValeur1*FValeur2;
+    '-': result:=FValeur1-FValeur2;
+    '+': result:=FValeur1+FValeur2;
+  end;
+
+  FValeur1:=result;
+  FValeur2:=0;
+  FValeur2Set:=false;
+  FTypeOperation:='=';
+
+  resultShown(result);
 
 end;
 

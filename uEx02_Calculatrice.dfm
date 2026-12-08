@@ -10,6 +10,7 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
   Font.Height = -12
   Font.Name = 'Segoe UI'
   Font.Style = []
+  OnCreate = FormCreate
   TextHeight = 15
   object PanelHeader: TPanel
     Left = 0
@@ -60,6 +61,7 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
       Font.Height = -48
       Font.Name = 'Arial'
       Font.Style = []
+      NumbersOnly = True
       ParentFont = False
       TabOrder = 0
       Text = '0'
@@ -84,7 +86,6 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
     Color = clSkyBlue
     ParentBackground = False
     TabOrder = 1
-    ExplicitTop = 156
     object ButtonReset: TButton
       Left = 21
       Top = 321
