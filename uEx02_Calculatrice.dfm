@@ -118,27 +118,11 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
       TabOrder = 1
       OnClick = ButtonUnClick
     end
-    object ButtonVirgule: TButton
+    object ButtonCorriger: TButton
       Left = 187
-      Top = 321
+      Top = 320
       Width = 70
       Height = 70
-      Align = alCustom
-      Caption = ','
-      Font.Charset = DEFAULT_CHARSET
-      Font.Color = clMaroon
-      Font.Height = -40
-      Font.Name = 'Arial'
-      Font.Style = []
-      ParentFont = False
-      TabOrder = 2
-      OnClick = ButtonVirguleClick
-    end
-    object ButtonCorriger: TButton
-      Left = 279
-      Top = 48
-      Width = 70
-      Height = 50
       Align = alCustom
       Caption = #9668
       Font.Charset = DEFAULT_CHARSET
@@ -147,12 +131,12 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
       Font.Name = 'Arial'
       Font.Style = []
       ParentFont = False
-      TabOrder = 3
+      TabOrder = 2
       OnClick = ButtonCorrigerClick
     end
     object ButtonMultiplier: TButton
       Left = 279
-      Top = 195
+      Top = 154
       Width = 70
       Height = 50
       Align = alCustom
@@ -163,12 +147,12 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
       Font.Name = 'Arial'
       Font.Style = []
       ParentFont = False
-      TabOrder = 4
+      TabOrder = 3
       OnClick = calculClick
     end
     object ButtonSoustraire: TButton
       Left = 279
-      Top = 268
+      Top = 239
       Width = 70
       Height = 50
       Align = alCustom
@@ -179,12 +163,12 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
       Font.Name = 'Arial'
       Font.Style = []
       ParentFont = False
-      TabOrder = 5
+      TabOrder = 4
       OnClick = calculClick
     end
     object ButtonAdditionner: TButton
       Left = 279
-      Top = 341
+      Top = 333
       Width = 70
       Height = 50
       Align = alCustom
@@ -195,12 +179,12 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
       Font.Name = 'Arial'
       Font.Style = []
       ParentFont = False
-      TabOrder = 6
+      TabOrder = 5
       OnClick = calculClick
     end
     object ButtonDiviser: TButton
       Left = 279
-      Top = 120
+      Top = 66
       Width = 70
       Height = 50
       Align = alCustom
@@ -211,7 +195,7 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
       Font.Name = 'Arial'
       Font.Style = []
       ParentFont = False
-      TabOrder = 7
+      TabOrder = 6
       OnClick = calculClick
     end
     object PanelNombres: TPanel
@@ -222,7 +206,7 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
       BevelOuter = bvNone
       Color = clSkyBlue
       ParentBackground = False
-      TabOrder = 8
+      TabOrder = 7
       object ButtonCinq: TButton
         Left = 83
         Top = 96
