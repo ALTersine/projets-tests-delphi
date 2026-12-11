@@ -39,7 +39,7 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
     end
     object LabelSymboleDuCalculEnCours: TLabel
       Left = 327
-      Top = 73
+      Top = 76
       Width = 7
       Height = 37
       Caption = ' '
@@ -116,7 +116,7 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
       Font.Style = []
       ParentFont = False
       TabOrder = 1
-      OnClick = ButtonUnClick
+      OnClick = ButtonNumberClick
     end
     object ButtonCorriger: TButton
       Left = 187
@@ -136,7 +136,7 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
     end
     object ButtonMultiplier: TButton
       Left = 279
-      Top = 154
+      Top = 122
       Width = 70
       Height = 50
       Align = alCustom
@@ -148,11 +148,11 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
       Font.Style = []
       ParentFont = False
       TabOrder = 3
-      OnClick = calculClick
+      OnClick = ButtonOperatorClick
     end
     object ButtonSoustraire: TButton
       Left = 279
-      Top = 239
+      Top = 195
       Width = 70
       Height = 50
       Align = alCustom
@@ -164,11 +164,11 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
       Font.Style = []
       ParentFont = False
       TabOrder = 4
-      OnClick = calculClick
+      OnClick = ButtonOperatorClick
     end
     object ButtonAdditionner: TButton
       Left = 279
-      Top = 333
+      Top = 269
       Width = 70
       Height = 50
       Align = alCustom
@@ -180,11 +180,11 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
       Font.Style = []
       ParentFont = False
       TabOrder = 5
-      OnClick = calculClick
+      OnClick = ButtonOperatorClick
     end
     object ButtonDiviser: TButton
       Left = 279
-      Top = 66
+      Top = 56
       Width = 70
       Height = 50
       Align = alCustom
@@ -196,7 +196,7 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
       Font.Style = []
       ParentFont = False
       TabOrder = 6
-      OnClick = calculClick
+      OnClick = ButtonOperatorClick
     end
     object PanelNombres: TPanel
       Left = 21
@@ -221,7 +221,7 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
         Font.Style = []
         ParentFont = False
         TabOrder = 0
-        OnClick = ButtonUnClick
+        OnClick = ButtonNumberClick
       end
       object ButtonQuatre: TButton
         Left = 0
@@ -237,7 +237,7 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
         Font.Style = []
         ParentFont = False
         TabOrder = 1
-        OnClick = ButtonUnClick
+        OnClick = ButtonNumberClick
       end
       object ButtonNeuf: TButton
         Left = 166
@@ -253,7 +253,7 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
         Font.Style = []
         ParentFont = False
         TabOrder = 2
-        OnClick = ButtonUnClick
+        OnClick = ButtonNumberClick
       end
       object ButtonUn: TButton
         Left = 0
@@ -269,7 +269,7 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
         Font.Style = []
         ParentFont = False
         TabOrder = 3
-        OnClick = ButtonUnClick
+        OnClick = ButtonNumberClick
       end
       object ButtonSix: TButton
         Left = 166
@@ -285,7 +285,7 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
         Font.Style = []
         ParentFont = False
         TabOrder = 4
-        OnClick = ButtonUnClick
+        OnClick = ButtonNumberClick
       end
       object ButtonTrois: TButton
         Left = 166
@@ -301,7 +301,7 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
         Font.Style = []
         ParentFont = False
         TabOrder = 5
-        OnClick = ButtonUnClick
+        OnClick = ButtonNumberClick
       end
       object ButtonDeux: TButton
         Left = 83
@@ -317,7 +317,7 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
         Font.Style = []
         ParentFont = False
         TabOrder = 6
-        OnClick = ButtonUnClick
+        OnClick = ButtonNumberClick
       end
       object ButtonSept: TButton
         Left = 0
@@ -333,7 +333,7 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
         Font.Style = []
         ParentFont = False
         TabOrder = 7
-        OnClick = ButtonUnClick
+        OnClick = ButtonNumberClick
       end
       object ButtonHuit: TButton
         Left = 83
@@ -349,8 +349,24 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
         Font.Style = []
         ParentFont = False
         TabOrder = 8
-        OnClick = ButtonUnClick
+        OnClick = ButtonNumberClick
       end
+    end
+    object ButtonVirgule: TButton
+      Left = 279
+      Top = 341
+      Width = 70
+      Height = 50
+      Align = alCustom
+      Caption = ','
+      Font.Charset = DEFAULT_CHARSET
+      Font.Color = clMaroon
+      Font.Height = -40
+      Font.Name = 'Arial'
+      Font.Style = []
+      ParentFont = False
+      TabOrder = 8
+      OnClick = ButtonVirguleClick
     end
   end
   object PanelFooter: TPanel
@@ -386,7 +402,7 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
       Font.Style = []
       ParentFont = False
       TabOrder = 1
-      OnClick = ButtonEgalClick
+      OnClick = ButtonOperatorClick
     end
   end
 end

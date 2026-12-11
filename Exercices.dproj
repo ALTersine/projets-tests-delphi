@@ -133,6 +133,7 @@
             <FormType>dfm</FormType>
         </DCCReference>
         <DCCReference Include="uPresentation.pas"/>
+        <DCCReference Include="uCalculatrice.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>
