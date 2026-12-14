@@ -60,7 +60,6 @@ uCalculatrice;
 
 procedure TfrmEx02_Calculatrice.FormCreate(Sender: TObject);
 begin
-  FormatSettings.DecimalSeparator := ',';
   uCalculatrice.initCalculatrice;
 
   //Attribution des operations aux boutons
@@ -95,7 +94,7 @@ end;
 procedure TfrmEx02_Calculatrice.ButtonOperatorClick(Sender: TObject);
 begin
   //Gestion de l'affichage de l'opération, hors égal
-  if ((Sender as TButton).Caption)<>'=' then LabelSymboleDuCalculEnCours.Caption:=(Sender as TButton).Caption
+  if TOperator((Sender as TButton).Tag) <> opNone then LabelSymboleDuCalculEnCours.Caption:=(Sender as TButton).Caption
   else LabelSymboleDuCalculEnCours.Caption:='';
 
   //Gesiton du résultat

@@ -3,190 +3,222 @@ unit uCalculatrice;
 interface
 
 type
-  TOperator= (opNone, opDivide, opMultiply, opSubtract, opAdd);
-  TCalculatorState= (cstStart, cstFirstNumber, cstStartSecondNumber, cstSecondNumber, cstError);
+  TOperator = (opNone, opDivide, opMultiply, opSubtract, opAdd);
+  TCalculatorState = (cstStart, cstFirstNumber, cstStartSecondNumber, cstSecondNumber, cstError);
 
-function initCalculatrice(): String;
-function operatorPressed(AOperator: TOperator): string;
-function numberPressed(numberUsed: string): string;
-function correctDisplay(): string;
-function useDecimal(): string;
+function InitCalculatrice: string;
+function OperatorPressed(AOperator: TOperator): string;
+function NumberPressed(ANumber: string): string;
+function CorrectDisplay: string;
+function UseDecimal: string;
 
 implementation
 
 uses
-  System.Math, SysUtils;
+  System.SysUtils, System.Math;
 
+type
+  TCalculatorError = (ceNone, ceDivisionByZero, ceOverflow, ceInvalidNumber);
+
+const
+  ZeroDisplay = '0';
+  MaxInputLength = 15;
+  // Tableau indexé par l'énumération : un message par erreur, plus de liste qui grossit
+  ErrorMessages: array[TCalculatorError] of string =
+    ('', 'Err: Division par 0', 'Err: Dépassement', 'Err: Nombre invalide');
+
+// NB : ces variables d'unité deviendront des champs F... quand on passera en classe.
 var
-Value1, Value2: Double;
-Display: string;
-TypeOperation: TOperator;
-CurrentCalculatorState: TCalculatorState;
-ErrMsg: TArray<string>;
+  CalcFormat: TFormatSettings;   // format propre à la calculatrice, indépendant de Windows
+  Value1, Value2: Double;
+  Display: string;
+  TypeOperation: TOperator;
+  CurrentCalculatorState: TCalculatorState;
+  CurrentError: TCalculatorError;
 
-procedure correctingCurrentDisplay();
-begin
-  if Length(Display)= 1 then Display:= '0'
-  else Display:= Copy(Display,1,Length(Display)-1);
-end;
-
-procedure affiliateOperator(AGivenOperator: TOperator);
-begin
-  if AGivenOperator<> opNone then TypeOperation:= AGivenOperator;
-end;
-
-function initCalculatrice(): String;
-begin
-  Value1:= NaN;
-  Value2:= NaN;
-  TypeOperation:= opNone;
-  CurrentCalculatorState:= cstStart;
-  ErrMsg:= ['Err'];
-  Display:='0';
-
-  Result:= Display;
-end;
-
-procedure calculate(triggeredOperator: TOperator);
-begin
+// Convertit l'affichage en nombre. "5," (virgule finale) est accepté : on retire la virgule.
+function TryParseDisplay(out AValue: Double): Boolean;
 var
-  total: Double:= NaN;
+  S: string;
+begin
+  S := Display;
+  if (S <> '') and (S[Length(S)] = CalcFormat.DecimalSeparator) then
+    Delete(S, Length(S), 1);
+  Result := TryStrToFloat(S, AValue, CalcFormat);
+end;
+
+procedure EnterError(AError: TCalculatorError);
+begin
+  CurrentError := AError;
+  CurrentCalculatorState := cstError;
+  Value1 := NaN;
+  Value2 := NaN;
+  TypeOperation := opNone;
+  Display := ZeroDisplay;
+end;
+
+procedure RemoveLastChar;
+begin
+  if Length(Display) <= 1 then Display := ZeroDisplay
+  else Delete(Display, Length(Display), 1);
+end;
+
+// L'affichage devient le 1er nombre, on attend le 2e
+procedure StartOperation(AOperator: TOperator);
+begin
+  if not TryParseDisplay(Value1) then
+  begin
+    EnterError(ceInvalidNumber);
+    Exit;
+  end;
+  TypeOperation := AOperator;
+  CurrentCalculatorState := cstStartSecondNumber;
+end;
+
+function InitCalculatrice: string;
+begin
+  Value1 := NaN;
+  Value2 := NaN;
+  TypeOperation := opNone;
+  CurrentCalculatorState := cstStart;
+  CurrentError := ceNone;
+  Display := ZeroDisplay;
+
+  Result := Display;
+end;
+
+// ANextOperator = opNone quand on vient de "=" ; sinon l'opérateur qui enchaîne le calcul
+procedure Calculate(ANextOperator: TOperator);
+var
+  Total: Double;
+begin
+  Total := NaN;
 
   case TypeOperation of
     opDivide:
-      if Value2<>0 then total:= Value1/Value2
-      else ErrMsg:=ErrMsg+['Err: Division par 0'];
-    opMultiply: total:= Value1*Value2;
-    opSubtract: total:= Value1-Value2;
-    opAdd: total:= Value1+Value2;
+      if Value2 = 0 then
+      begin
+        EnterError(ceDivisionByZero);
+        Exit;
+      end
+      else Total := Value1 / Value2;
+    opMultiply: Total := Value1 * Value2;
+    opSubtract: Total := Value1 - Value2;
+    opAdd: Total := Value1 + Value2;
   end;
 
-  //Si le total n'a pu être cacluler, passer en etat Error
-  if IsNan(total) then
+  // Résultat impossible à représenter (trop grand)
+  if IsNan(Total) or IsInfinite(Total) then
   begin
-    CurrentCalculatorState:= cstError;
-    Value2:= NaN;
-    TypeOperation:= opNone;
+    EnterError(ceOverflow);
     Exit;
   end;
 
-  //Si on demande une autre opération, enregistrer le résultat comme première valeur ainsi que l'opérateur
-  if triggeredOperator<> opNone then
+  Display := FloatToStr(Total, CalcFormat);
+  Value2 := NaN;
+
+  if ANextOperator = opNone then
   begin
-    TypeOperation:= triggeredOperator;
-    Value1:= total;
-    Value2:= Nan;
-    CurrentCalculatorState:= cstStartSecondNumber;
+    // "=" : le résultat reste affiché ; un chiffre tapé ensuite démarre un NOUVEAU calcul,
+    // un opérateur tapé ensuite réutilise le résultat (relu depuis l'affichage).
+    TypeOperation := opNone;
+    Value1 := NaN;
+    CurrentCalculatorState := cstStart;
   end
-  //Sinon, on passe le résultat et en revient au statut de départ
   else begin
-    triggeredOperator:= triggeredOperator;
-    Value1:= NaN;
-    Value2:= NaN;
-    CurrentCalculatorState:= cstStart;
+    TypeOperation := ANextOperator;
+    Value1 := Total;
+    CurrentCalculatorState := cstStartSecondNumber;
   end;
-
-  Display:= FloatToStr(total);
-
 end;
 
-function numberPressed(numberUsed: string): string;
+function NumberPressed(ANumber: string): string;
 begin
   case CurrentCalculatorState of
     cstStart, cstError:
       begin
-        Display:= numberUsed;
-        CurrentCalculatorState:= cstFirstNumber;
+        Display := ANumber;
+        CurrentCalculatorState := cstFirstNumber;
       end;
     cstStartSecondNumber:
       begin
-        Display:= numberUsed;
-        CurrentCalculatorState:= cstSecondNumber;
+        Display := ANumber;
+        CurrentCalculatorState := cstSecondNumber;
       end;
     cstFirstNumber, cstSecondNumber:
-      begin
-        Display:= Display + numberUsed;
-      end;
+      // Pas de zéro de tête ("05"), et longueur limitée pour rester convertible en nombre
+      if Display = ZeroDisplay then Display := ANumber
+      else if Length(Display) < MaxInputLength then Display := Display + ANumber;
   end;
 
-  Result:= Display;
+  Result := Display;
 end;
 
-function correctDisplay(): string;
+function CorrectDisplay: string;
 begin
   case CurrentCalculatorState of
     cstStart, cstError:
-      begin
-        Display:= '0';
-        CurrentCalculatorState:= cstStart;
-      end;
+      InitCalculatrice;
     cstFirstNumber:
       begin
-        correctingCurrentDisplay;
-        if Display='0' then CurrentCalculatorState:= cstStart;
-      end;
-    cstStartSecondNumber, cstSecondNumber:
-      begin
-        correctingCurrentDisplay;
-        if Display='0' then CurrentCalculatorState:= cstSecondNumber;
-      end;
-  end;
-
-  Result:= Display;
-end;
-
-function useDecimal(): string;
-begin
-  case CurrentCalculatorState of
-    cstStart, cstError:
-      begin
-        Display:= '0,';
-        CurrentCalculatorState:= cstFirstNumber;
+        RemoveLastChar;
+        if Display = ZeroDisplay then CurrentCalculatorState := cstStart;
       end;
     cstStartSecondNumber:
-      begin
-        Display:= '0,';
-        CurrentCalculatorState:= cstSecondNumber;
-      end;
-    cstFirstNumber, cstSecondNumber:
-      begin
-        if Pos(',', Display) = 0 then Display:= Display +  ',';
-      end;
-  end;
-
-  Result:= Display;
-end;
-
-function operatorPressed(AOperator: TOperator): string;
-begin
-  case CurrentCalculatorState of
-    cstStart, cstError:
-      begin
-        Value1:= StrToFloat(Display);
-        affiliateOperator(AOperator);
-        CurrentCalculatorState:= cstFirstNumber;
-      end;
-    cstFirstNumber:
-      begin
-        Value1:= StrToFloat(Display);
-        affiliateOperator(AOperator);
-        CurrentCalculatorState:= cstStartSecondNumber;
-      end;
-    cstStartSecondNumber:
-      begin
-        affiliateOperator(AOperator);
-      end;
+      ; // rien : l'affichage montre le 1er nombre / un résultat, pas une saisie en cours
     cstSecondNumber:
-      begin
-        Value2:= StrToFloat(Display);
-        calculate(AOperator);
-      end;
+      RemoveLastChar; // même arrivé à "0", on reste en saisie : ce qu'on voit est ce qui sera utilisé
   end;
 
-  if CurrentCalculatorState<> cstError then Result:= Display
-  else Result:= ErrMsg[High(ErrMsg)];
-
+  Result := Display;
 end;
 
+function UseDecimal: string;
+begin
+  case CurrentCalculatorState of
+    cstStart, cstError:
+      begin
+        Display := ZeroDisplay + CalcFormat.DecimalSeparator;
+        CurrentCalculatorState := cstFirstNumber;
+      end;
+    cstStartSecondNumber:
+      begin
+        Display := ZeroDisplay + CalcFormat.DecimalSeparator;
+        CurrentCalculatorState := cstSecondNumber;
+      end;
+    cstFirstNumber, cstSecondNumber:
+      if (Pos(CalcFormat.DecimalSeparator, Display) = 0) and (Length(Display) < MaxInputLength) then
+        Display := Display + CalcFormat.DecimalSeparator;
+  end;
+
+  Result := Display;
+end;
+
+function OperatorPressed(AOperator: TOperator): string;
+begin
+  case CurrentCalculatorState of
+    cstStart:
+      // Display contient "0" ou le dernier résultat : on s'en sert comme 1er nombre
+      if AOperator <> opNone then StartOperation(AOperator);
+    cstFirstNumber:
+      if AOperator <> opNone then StartOperation(AOperator)
+      else CurrentCalculatorState := cstStart; // "5 =" : le nombre reste affiché
+    cstStartSecondNumber:
+      // Changement d'opérateur ("5 + -"). "=" ici est ignoré.
+      if AOperator <> opNone then TypeOperation := AOperator;
+    cstSecondNumber:
+      if TryParseDisplay(Value2) then Calculate(AOperator)
+      else EnterError(ceInvalidNumber);
+    cstError:
+      ; // après une erreur, seul un chiffre, une virgule, Corriger ou Reset relance la saisie
+  end;
+
+  if CurrentCalculatorState = cstError then Result := ErrorMessages[CurrentError]
+  else Result := Display;
+end;
+
+initialization
+  // Format français fixe : la calculatrice n'a plus besoin de modifier le FormatSettings global
+  CalcFormat := TFormatSettings.Create('fr-FR');
 
 end.
