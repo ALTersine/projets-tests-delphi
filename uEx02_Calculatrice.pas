@@ -42,7 +42,6 @@ type
     procedure ButtonVirguleClick(Sender: TObject);
     procedure ButtonOperatorClick(Sender: TObject);
   private
-    FisAReset: Boolean;
     { Déclarations privées }
   public
     { Déclarations publiques }
@@ -58,53 +57,38 @@ uCalculatrice;
 
 {$R *.dfm}
 
+
 procedure TfrmEx02_Calculatrice.FormCreate(Sender: TObject);
 begin
   FormatSettings.DecimalSeparator := ',';
-  FisAReset:=True;
   uCalculatrice.initCalculatrice;
+
+  //Attribution des operations aux boutons
+  ButtonDiviser.Tag:= ord(opDivide);
+  ButtonMultiplier.Tag:= ord(opMultiply);
+  ButtonAdditionner.Tag:= ord(opAdd);
+  ButtonSoustraire.Tag:= ord(opSubtract);
+  ButtonEgal.Tag:= ord(opNone);
 end;
 
 procedure TfrmEx02_Calculatrice.ButtonNumberClick(Sender: TObject);
 begin
-  if FisAReset then
-    begin
-      FisAReset:=false;
-      EditAffichage.Text:=(Sender as TButton).Caption
-    end
-  else EditAffichage.Text:= EditAffichage.Text + (Sender as TButton).Caption;
+  EditAffichage.Text:= uCalculatrice.numberPressed((Sender as TButton).Caption);
 end;
 
 procedure TfrmEx02_Calculatrice.ButtonVirguleClick(Sender: TObject);
 begin
-
-  if Pos(',',EditAffichage.Text)>0 then Exit;
-
-
-  if FisAReset then
-    begin
-      FisAReset:=false;
-      EditAffichage.Text:='0'+(Sender as TButton).Caption
-    end
-  else EditAffichage.Text:=EditAffichage.Text+(Sender as TButton).Caption;
+  EditAffichage.Text:= uCalculatrice.useDecimal;
 end;
 
 procedure TfrmEx02_Calculatrice.ButtonCorrigerClick(Sender: TObject);
 begin
-
-if EditAffichage.Text='Err' then Exit;
-
-
-if Length(EditAffichage.Text)=1 then
-  begin
-    FisAReset:=True;
-    EditAffichage.Text:='0';
-  end else EditAffichage.Text:=Copy(EditAffichage.Text,1,Length(EditAffichage.Text)-1);
+  EditAffichage.Text:=uCalculatrice.correctDisplay;
 end;
 
 procedure TfrmEx02_Calculatrice.ButtonResetClick(Sender: TObject);
 begin
-  FisAReset:=true;
+  LabelSymboleDuCalculEnCours.Caption:='';
   EditAffichage.Text:=uCalculatrice.initCalculatrice;
 end;
 
@@ -115,8 +99,7 @@ begin
   else LabelSymboleDuCalculEnCours.Caption:='';
 
   //Gesiton du résultat
-  EditAffichage.Text:=uCalculatrice.calculate(EditAffichage.Text,(Sender as TButton).Caption,FisAReset);
-  FisAReset:=True;
+  EditAffichage.Text:=uCalculatrice.operatorPressed(TOperator((Sender as TButton).Tag));
 end;
 
 end.

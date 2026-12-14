@@ -24,7 +24,7 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
     object LabelH1Calculatrice: TLabel
       Left = 1
       Top = 1
-      Width = 372
+      Width = 305
       Height = 46
       Align = alTop
       Alignment = taCenter
@@ -35,7 +35,6 @@ object frmEx02_Calculatrice: TfrmEx02_Calculatrice
       Font.Name = 'Arial'
       Font.Style = [fsBold]
       ParentFont = False
-      ExplicitWidth = 305
     end
     object LabelSymboleDuCalculEnCours: TLabel
       Left = 327
